@@ -1,0 +1,185 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediGuide | Patient Overview</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f7fb;
+            color: #172033;
+        }
+
+        header {
+            padding: 18px 5%;
+            background: white;
+            border-bottom: 1px solid #e5eaf2;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            color: #1457c5;
+            font-weight: 800;
+            font-size: 21px;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        .back {
+            color: #1457c5;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        main {
+            max-width: 950px;
+            margin: 40px auto;
+            padding: 0 22px;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #e5eaf2;
+            border-radius: 13px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 26px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #718096;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .detail-label {
+            color: #718096;
+            font-size: 12px;
+            margin-bottom: 7px;
+        }
+
+        .detail-value {
+            font-size: 15px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .notice {
+            background: #f8faff;
+            border: 1px solid #e5eaf2;
+            padding: 18px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .notice h3 {
+            font-size: 15px;
+            margin-bottom: 8px;
+        }
+
+        .notice p {
+            color: #718096;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 550px) {
+            .details {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="brand">MediGuide</div>
+    <a href="{{ url_for('caregiver_dashboard') }}" class="back">
+        Back to Caregiver Dashboard
+    </a>
+</header>
+
+<main>
+
+    <h1>Patient Overview</h1>
+    <p class="subtitle">Linked patient information and monitoring overview.</p>
+
+    <section class="card">
+
+        <h2 style="margin-bottom: 22px;">{{ patient.full_name }}</h2>
+
+        <div class="details">
+
+            <div>
+                <p class="detail-label">Patient ID</p>
+                <p class="detail-value">#{{ patient.patient_id }}</p>
+            </div>
+
+            <div>
+                <p class="detail-label">Username</p>
+                <p class="detail-value">{{ patient.username }}</p>
+            </div>
+
+            <div>
+                <p class="detail-label">Phone</p>
+                <p class="detail-value">{{ patient.phone or "Not provided" }}</p>
+            </div>
+
+            <div>
+                <p class="detail-label">Date of Birth</p>
+                <p class="detail-value">{{ patient.date_of_birth or "Not provided" }}</p>
+            </div>
+
+            <div>
+                <p class="detail-label">Email</p>
+                <p class="detail-value">{{ patient.email }}</p>
+            </div>
+
+            <div>
+                <p class="detail-label">Caregiver Link Created</p>
+                <p class="detail-value">
+                    {{ patient.linked_at.strftime("%d %b %Y") if patient.linked_at else "N/A" }}
+                </p>
+            </div>
+
+        </div>
+
+        <div class="notice">
+            <h3>Medication Monitoring</h3>
+            <p>
+                Prescription details, medication schedules, dose confirmations,
+                and missed-dose alerts will be displayed here after those
+                MediGuide modules are implemented.
+            </p>
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>

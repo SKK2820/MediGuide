@@ -1,0 +1,431 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>MediGuide | Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+<body>
+
+<div class="main-content">
+
+
+    <!-- HEADER -->
+
+    <header class="topbar">
+
+        <div>
+
+            <h1>Welcome, {{ session.name }}</h1>
+
+            <p>Your MediGuide workspace</p>
+
+        </div>
+
+
+        <div class="system-status">
+
+            <span class="status-dot"></span>
+
+            {{ session.role|capitalize }} Account
+
+        </div>
+
+    </header>
+
+
+    <!-- FLASH MESSAGES -->
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+
+        {% for category, message in messages %}
+
+            <div class="alert {{ category }}"
+                 style="padding:13px;
+                        margin-bottom:15px;
+                        border-radius:9px;
+                        background:#eaf3ff;
+                        color:#2475d0;
+                        font-size:13px;">
+
+                {{ message }}
+
+            </div>
+
+        {% endfor %}
+
+    {% endwith %}
+
+
+    <!-- ================================= -->
+    <!-- PATIENT DASHBOARD                 -->
+    <!-- ================================= -->
+
+    {% if session.role == "patient" %}
+
+
+        <section class="welcome-banner">
+
+            <div>
+
+                <span class="eyebrow">
+                    PATIENT WORKSPACE
+                </span>
+
+                <h2>
+                    Your healthcare,<br>
+                    made simpler.
+                </h2>
+
+                <p>
+                    Your personal medication assistant
+                    is being prepared.
+                </p>
+
+            </div>
+
+            <div class="banner-symbol">✚</div>
+
+        </section>
+
+
+        <section class="section">
+
+            <div class="section-heading">
+
+                <h2>Your Profile</h2>
+
+                <span>Personal information</span>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <p>Patient ID</p>
+
+                <h2>{{ session.user_id }}</h2>
+
+
+                <p style="margin-top:18px;">
+                    Patient Invitation Code
+                </p>
+
+                <h2>{{ profile.invite_code }}</h2>
+
+                <small>
+                    Share this code only with your trusted caregiver.
+                </small>
+
+            </div>
+
+        </section>
+
+
+    <!-- ================================= -->
+    <!-- CAREGIVER DASHBOARD               -->
+    <!-- ================================= -->
+
+    {% elif session.role == "caregiver" %}
+
+
+        <section class="welcome-banner">
+
+            <div>
+
+                <span class="eyebrow">
+                    CAREGIVER WORKSPACE
+                </span>
+
+                <h2>
+                    Supporting better<br>
+                    medication care.
+                </h2>
+
+                <p>
+                    Connect with a patient to begin
+                    managing their care.
+                </p>
+
+            </div>
+
+            <div class="banner-symbol">♡</div>
+
+        </section>
+
+
+        <section class="section">
+
+            <div class="section-heading">
+
+                <h2>Link a Patient</h2>
+
+                <span>Patient connection</span>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <form method="POST"
+                      action="{{ url_for('link_patient') }}">
+
+                    <label>Patient Invitation Code</label>
+
+                    <input
+                        type="text"
+                        name="invite_code"
+                        placeholder="Enter patient invitation code"
+                        required
+                        style="width:100%;
+                               padding:13px;
+                               margin-top:10px;
+                               border:1px solid #e0e6ef;
+                               border-radius:8px;"
+                    >
+
+                    <button type="submit"
+                            style="margin-top:20px;
+                                   padding:12px 22px;
+                                   background:#2475d0;
+                                   color:white;
+                                   border:0;
+                                   border-radius:8px;
+                                   cursor:pointer;">
+
+                        Link Patient
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </section>
+
+
+    <!-- ================================= -->
+    <!-- ADMIN DASHBOARD                  -->
+    <!-- ================================= -->
+
+    {% elif session.role == "admin" %}
+
+
+        <section class="welcome-banner">
+
+            <div>
+
+                <span class="eyebrow">
+                    ADMINISTRATION
+                </span>
+
+                <h2>
+                    System Management
+                </h2>
+
+                <p>
+                    Manage users and oversee the
+                    MediGuide platform.
+                </p>
+
+            </div>
+
+            <div class="banner-symbol">⚙</div>
+
+        </section>
+
+
+        <section class="section">
+
+            <div class="section-heading">
+
+                <h2>Administrator Account</h2>
+
+                <span>System access</span>
+
+            </div>
+
+            <div class="stat-card">
+
+                <p>Administrator ID</p>
+
+                <h2>{{ session.user_id }}</h2>
+
+                <p style="margin-top:15px;">
+                    Username: {{ session.username }}
+                </p>
+
+            </div>
+
+        </section>
+
+
+    <!-- ================================= -->
+    <!-- PHARMACIST DASHBOARD             -->
+    <!-- ================================= -->
+
+    {% elif session.role == "pharmacist" %}
+
+
+        <section class="welcome-banner">
+
+            <div>
+
+                <span class="eyebrow">
+                    PHARMACIST WORKSPACE
+                </span>
+
+                <h2>
+                    Prescription Management
+                </h2>
+
+                <p>
+                    Manage prescriptions and verify
+                    medication instructions.
+                </p>
+
+            </div>
+
+            <div class="banner-symbol">✚</div>
+
+        </section>
+
+
+    {% endif %}
+
+
+    <!-- ================================= -->
+    <!-- ACCOUNT SETTINGS                 -->
+    <!-- ================================= -->
+
+    <section class="section">
+
+        <div class="section-heading">
+
+            <h2>Account Settings</h2>
+
+            <span>Manage your credentials</span>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <form method="POST"
+                  action="{{ url_for('account_settings') }}">
+
+
+                <label>Username</label>
+
+                <input
+                    type="text"
+                    name="username"
+                    value="{{ session.username }}"
+                    minlength="3"
+                    maxlength="50"
+                    required
+                    pattern="[A-Za-z0-9_-]+"
+                    style="width:100%;
+                           padding:13px;
+                           border:1px solid #e0e6ef;
+                           border-radius:8px;"
+                >
+
+
+                <label>Current Password</label>
+
+                <input
+                    type="password"
+                    name="current_password"
+                    placeholder="Enter your current password"
+                    required
+                    autocomplete="current-password"
+                    style="width:100%;
+                           padding:13px;
+                           border:1px solid #e0e6ef;
+                           border-radius:8px;"
+                >
+
+
+                <label>New Password</label>
+
+                <input
+                    type="password"
+                    name="new_password"
+                    minlength="8"
+                    placeholder="Leave empty to keep current password"
+                    autocomplete="new-password"
+                    style="width:100%;
+                           padding:13px;
+                           border:1px solid #e0e6ef;
+                           border-radius:8px;"
+                >
+
+
+                <small style="display:block;
+                              color:#8995a5;
+                              margin-top:10px;">
+
+                    Your current password is required
+                    to update account details.
+
+                </small>
+
+
+                <button type="submit"
+                        style="margin-top:22px;
+                               padding:13px 22px;
+                               background:#2475d0;
+                               color:white;
+                               border:0;
+                               border-radius:8px;
+                               cursor:pointer;">
+
+                    Save Changes
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </section>
+
+
+    <!-- LOGOUT -->
+
+    <div style="margin-top:35px;
+                margin-bottom:30px;">
+
+        <a href="{{ url_for('logout') }}"
+           style="color:#2475d0;
+                  text-decoration:none;
+                  font-weight:600;">
+
+            Sign Out →
+
+        </a>
+
+    </div>
+
+
+    <footer>
+        MediGuide © 2026 | Zero-Text Medication Assistant
+    </footer>
+
+
+</div>
+
+</body>
+</html>

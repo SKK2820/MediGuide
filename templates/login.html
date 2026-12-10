@@ -1,0 +1,184 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MediGuide | Login</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
+
+<body class="login-page">
+
+<div class="auth-layout">
+
+    <!-- LEFT VISUAL PANEL -->
+
+    <section class="auth-visual">
+
+        <div class="visual-brand">
+
+            <div class="brand-icon">M</div>
+
+            <span>MediGuide</span>
+
+        </div>
+
+
+        <div class="visual-content">
+
+            <span class="visual-tag">
+                HEALTHCARE REIMAGINED
+            </span>
+
+            <h1>
+                Better care.<br>
+                Simpler living.
+            </h1>
+
+            <p>
+                Making medication management easier through
+                intelligent technology, visual communication
+                and accessible healthcare.
+            </p>
+
+
+            <div class="visual-features">
+
+                <div class="visual-feature">
+                    <span>✚</span>
+                    Accessible healthcare
+                </div>
+
+                <div class="visual-feature">
+                    <span>◉</span>
+                    Intelligent medication assistance
+                </div>
+
+                <div class="visual-feature">
+                    <span>♡</span>
+                    Connected patient care
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="visual-footer">
+            MediGuide © 2026
+        </div>
+
+
+        <div class="decoration decoration-one"></div>
+
+        <div class="decoration decoration-two"></div>
+
+    </section>
+
+
+    <!-- RIGHT LOGIN PANEL -->
+
+    <section class="auth-form-section">
+
+        <div class="mobile-brand">
+
+            <div class="brand-icon">M</div>
+
+            <strong>MediGuide</strong>
+
+        </div>
+
+
+        <div class="auth-card">
+
+            <div class="form-heading">
+
+                <span class="form-tag">
+                    WELCOME BACK
+                </span>
+
+                <h2>Sign in to MediGuide</h2>
+
+                <p>
+                    Enter your account details to continue.
+                </p>
+
+            </div>
+
+
+            <!-- FLASH MESSAGES -->
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+
+                {% for category, message in messages %}
+
+                    <div class="alert {{ category }}">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+
+            {% endwith %}
+
+
+            <!-- LOGIN FORM -->
+
+            <form method="POST">
+
+                <label>Username</label>
+
+                <input
+                    type="text"
+                    name="username"
+                    placeholder="Enter your username"
+                    autocomplete="username"
+                    required
+                >
+
+
+                <label>Password</label>
+
+                <input
+                    type="password"
+                    name="password"
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                    required
+                >
+
+
+                <button type="submit">
+                    Sign In <span>→</span>
+                </button>
+
+            </form>
+
+
+            <div class="auth-footer">
+
+                Don't have an account?
+
+                <a href="{{ url_for('register') }}">
+                    Create an account
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <div class="form-bottom">
+            Secure healthcare access · MediGuide
+        </div>
+
+    </section>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,245 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediGuide | Caregiver Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f7fb;
+            color: #172033;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 5%;
+            background: white;
+            border-bottom: 1px solid #e5eaf2;
+        }
+
+        .brand {
+            color: #1457c5;
+            font-size: 21px;
+            font-weight: 800;
+        }
+
+        .logout {
+            text-decoration: none;
+            background: #eaf1ff;
+            color: #1457c5;
+            padding: 10px 17px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 22px;
+        }
+
+        h1 {
+            font-size: 27px;
+            margin-bottom: 9px;
+        }
+
+        .subtitle {
+            color: #718096;
+            font-size: 14px;
+            margin-bottom: 27px;
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid #e5eaf2;
+            border-radius: 13px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .panel h2 {
+            font-size: 19px;
+            margin-bottom: 17px;
+        }
+
+        .link-form {
+            display: flex;
+            gap: 12px;
+        }
+
+        input {
+            flex: 1;
+            min-width: 0;
+            padding: 13px;
+            border: 1px solid #d8e0ec;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        button {
+            border: none;
+            background: #1457c5;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .patient-card {
+            border: 1px solid #e5eaf2;
+            border-radius: 10px;
+            padding: 19px;
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .patient-card h3 {
+            margin-bottom: 7px;
+            font-size: 16px;
+        }
+
+        .patient-card p {
+            color: #718096;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .view-button {
+            display: inline-block;
+            text-decoration: none;
+            background: #1457c5;
+            color: white;
+            padding: 11px 15px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 28px 10px;
+            color: #718096;
+            line-height: 1.6;
+        }
+
+        .flash {
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            background: #eaf1ff;
+            color: #1457c5;
+            font-size: 14px;
+        }
+
+        @media (max-width: 600px) {
+            .patient-card {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .link-form {
+                flex-direction: column;
+            }
+
+            .link-form button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="brand">MediGuide</div>
+    <a href="{{ url_for('logout') }}" class="logout">Sign Out</a>
+</header>
+
+<main>
+
+    <h1>Caregiver Dashboard</h1>
+    <p class="subtitle">
+        View and monitor the patients connected to your caregiver account.
+    </p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="flash">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <section class="panel">
+        <h2>Link a Patient</h2>
+
+        <form class="link-form"
+              method="POST"
+              action="{{ url_for('link_patient') }}">
+
+            <input
+                type="text"
+                name="invite_code"
+                placeholder="Enter patient's invitation code"
+                required
+            >
+
+            <button type="submit">Link Patient</button>
+        </form>
+    </section>
+
+    <section class="panel">
+
+        <h2>Your Linked Patients</h2>
+
+        {% for patient in linked_patients %}
+
+            <div class="patient-card">
+
+                <div>
+                    <h3>{{ patient.full_name }}</h3>
+                    <p>Patient ID: #{{ patient.patient_id }}</p>
+                    <p>Phone: {{ patient.phone or "Not provided" }}</p>
+                    <p>
+                        Linked on:
+                        {{ patient.linked_at.strftime("%d %b %Y") if patient.linked_at else "N/A" }}
+                    </p>
+                </div>
+
+                <a class="view-button"
+                   href="{{ url_for('caregiver_patient_dashboard', patient_id=patient.patient_id) }}">
+                    View Patient
+                </a>
+
+            </div>
+
+        {% else %}
+
+            <div class="empty">
+                <h3>No patients linked yet</h3>
+                <p>Enter a patient's invitation code above to connect their account.</p>
+            </div>
+
+        {% endfor %}
+
+    </section>
+
+</main>
+
+</body>
+</html>
