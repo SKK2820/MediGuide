@@ -31,11 +31,18 @@ load_dotenv()
 
 app = Flask(__name__)
 
-app.secret_key = (
+secret_key = (
     os.getenv("FLASK_SECRET_KEY")
     or os.getenv("SECRET_KEY")
-    or "change-this-development-secret"
 )
+
+if not secret_key:
+    raise RuntimeError(
+        "FLASK_SECRET_KEY is missing. "
+        "Configure it in your .env file."
+    )
+
+app.secret_key = secret_key
 
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
@@ -69,7 +76,10 @@ def role_required(*allowed_roles):
                 return redirect(url_for("login"))
 
             if session.get("role") not in allowed_roles:
-                flash("You are not authorized to access this page.", "error")
+                flash(
+                    "You are not authorized to access this page.",
+                    "error"
+                )
                 return redirect(url_for("home"))
 
             return route_function(*args, **kwargs)
@@ -126,18 +136,16 @@ def register():
         email = request.form.get("email", "").strip().lower()
 
         phone = request.form.get("phone", "").strip() or None
-        date_of_birth = request.form.get("date_of_birth", "").strip() or None
+        date_of_birth = (
+            request.form.get("date_of_birth", "").strip() or None
+        )
 
         role = request.form.get("role", "").strip()
 
         password = request.form.get("password", "")
-        confirm_password = (
-            request.form.get("confirm_password")
-            or request.form.get("confirm_password_input")
-            or ""
-        )
+        confirm_password = request.form.get("confirm_password", "")
 
-        # Only patients and caregivers can register publicly.
+        # Public registration is restricted to patients and caregivers.
         if role not in ("patient", "caregiver"):
             flash("Invalid account type.", "error")
             return render_template("register.html")
@@ -155,7 +163,10 @@ def register():
             return render_template("register.html")
 
         if len(password) < 8:
-            flash("Password must contain at least 8 characters.", "error")
+            flash(
+                "Password must contain at least 8 characters.",
+                "error"
+            )
             return render_template("register.html")
 
         if password != confirm_password:
@@ -172,7 +183,7 @@ def register():
             connection = get_db_connection()
             cursor = connection.cursor(dictionary=True)
 
-            # Check whether username or email already exists.
+            # Check for existing username or email.
             cursor.execute("""
                 SELECT user_id
                 FROM users
@@ -251,7 +262,7 @@ def register():
             print("Registration error:", e)
 
             flash(
-                "Registration failed. Please check your details and try again.",
+                "Registration failed. Please try again.",
                 "error"
             )
 
@@ -284,7 +295,10 @@ def login():
         password = request.form.get("password", "")
 
         if not username or not password:
-            flash("Please enter your username and password.", "error")
+            flash(
+                "Please enter your username and password.",
+                "error"
+            )
             return render_template("login.html")
 
         connection = None
@@ -608,7 +622,7 @@ def caregiver_dashboard():
 
 
 # ============================================================
-# INDIVIDUAL LINKED PATIENT OVERVIEW FOR CAREGIVER
+# INDIVIDUAL LINKED PATIENT OVERVIEW
 # ============================================================
 
 @app.route("/caregiver/patient/<int:patient_id>")
@@ -624,9 +638,7 @@ def caregiver_patient_dashboard(patient_id):
         connection = get_db_connection()
         cursor = connection.cursor(dictionary=True)
 
-        # The caregiver ID and patient ID are checked together.
-        # This prevents access to unrelated patients.
-
+        # Verify that this patient is linked to this caregiver.
         cursor.execute("""
             SELECT
                 p.patient_id,
@@ -701,7 +713,10 @@ def link_patient():
     ).strip().upper()
 
     if not invite_code:
-        flash("Please enter a patient invitation code.", "error")
+        flash(
+            "Please enter a patient invitation code.",
+            "error"
+        )
         return redirect(url_for("caregiver_dashboard"))
 
     connection = None
@@ -712,7 +727,7 @@ def link_patient():
         connection = get_db_connection()
         cursor = connection.cursor(dictionary=True)
 
-        # Find the patient using their invitation code.
+        # Find the patient using the invitation code.
         cursor.execute("""
             SELECT
                 patient_id,
@@ -742,10 +757,11 @@ def link_patient():
             flash("Caregiver profile not found.", "error")
             return redirect(url_for("caregiver_dashboard"))
 
-        # Prevent a caregiver account from linking to its own user
-        # record in case the database is manually modified.
         if patient["user_id"] == session["user_id"]:
-            flash("You cannot link your own account as a patient.", "error")
+            flash(
+                "You cannot link your own account as a patient.",
+                "error"
+            )
             return redirect(url_for("caregiver_dashboard"))
 
         # Create the caregiver-patient relationship.
@@ -762,7 +778,10 @@ def link_patient():
         connection.commit()
 
         if cursor.rowcount == 0:
-            flash("This patient is already linked to your account.", "success")
+            flash(
+                "This patient is already linked to your account.",
+                "success"
+            )
         else:
             flash("Patient linked successfully!", "success")
 
@@ -817,11 +836,11 @@ def account_settings():
 
     if not current_password:
         flash("Please enter your current password.", "error")
-        return redirect(url_for("dashboard"))
+        return redirect(url_for("home"))
 
     if not re.fullmatch(r"[A-Za-z0-9_-]{3,50}", new_username):
         flash("Invalid username format.", "error")
-        return redirect(url_for("dashboard"))
+        return redirect(url_for("home"))
 
     connection = None
     cursor = None
@@ -847,16 +866,16 @@ def account_settings():
             session.clear()
             return redirect(url_for("login"))
 
-        # Verify the current password before making changes.
+        # Verify the current password.
         if not check_password_hash(
             user["password_hash"],
             current_password
         ):
 
             flash("Current password is incorrect.", "error")
-            return redirect(url_for("dashboard"))
+            return redirect(url_for("home"))
 
-        # Check username availability if it has changed.
+        # Check username availability.
         if new_username != user["username"]:
 
             cursor.execute("""
@@ -874,9 +893,9 @@ def account_settings():
 
             if existing_user:
                 flash("That username is already taken.", "error")
-                return redirect(url_for("dashboard"))
+                return redirect(url_for("home"))
 
-        # Password update is optional.
+        # Keep the existing password unless a new one is supplied.
         password_hash = user["password_hash"]
 
         if new_password:
@@ -886,11 +905,11 @@ def account_settings():
                     "New password must contain at least 8 characters.",
                     "error"
                 )
-                return redirect(url_for("dashboard"))
+                return redirect(url_for("home"))
 
             if new_password != confirm_password:
                 flash("New passwords do not match.", "error")
-                return redirect(url_for("dashboard"))
+                return redirect(url_for("home"))
 
             password_hash = generate_password_hash(new_password)
 
@@ -909,9 +928,12 @@ def account_settings():
 
         session["username"] = new_username
 
-        flash("Account settings updated successfully!", "success")
+        flash(
+            "Account settings updated successfully!",
+            "success"
+        )
 
-        return redirect(url_for("dashboard"))
+        return redirect(url_for("home"))
 
     except Exception as e:
 
@@ -925,7 +947,7 @@ def account_settings():
             "error"
         )
 
-        return redirect(url_for("dashboard"))
+        return redirect(url_for("home"))
 
     finally:
 
@@ -945,7 +967,10 @@ def logout():
 
     session.clear()
 
-    flash("You have been logged out successfully.", "success")
+    flash(
+        "You have been logged out successfully.",
+        "success"
+    )
 
     return redirect(url_for("login"))
 
@@ -956,8 +981,12 @@ def logout():
 
 if __name__ == "__main__":
 
+    debug_mode = os.getenv("FLASK_DEBUG", "0").lower() in (
+        "1", "true", "yes"
+    )
+
     app.run(
         host="127.0.0.1",
         port=5000,
-        debug=True
+        debug=debug_mode
     )
